@@ -46,10 +46,13 @@ async function fetchFromApify(): Promise<LinkedInPost[] | null> {
 
   try {
     const res = await fetch(
-      `https://api.apify.com/v2/acts/${ACTOR}/run-sync-get-dataset-items?token=${token}`,
+      `https://api.apify.com/v2/acts/${ACTOR}/run-sync-get-dataset-items`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           targetUrls: [PROFILE_URL],
           maxPosts: MAX_POSTS,
