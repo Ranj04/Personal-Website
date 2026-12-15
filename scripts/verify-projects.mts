@@ -122,7 +122,12 @@ assert(
 );
 
 console.log("\n[2] Live GitHub data (Ranj04) shaped with real config + READMEs");
-const headers = { Accept: "application/vnd.github+json", "User-Agent": "verify" };
+const token = process.env.GITHUB_TOKEN;
+const headers: Record<string, string> = {
+  Accept: "application/vnd.github+json",
+  "User-Agent": "verify",
+  ...(token ? { Authorization: `Bearer ${token}` } : {}),
+};
 const repoRes = await fetch(
   "https://api.github.com/users/Ranj04/repos?per_page=100&sort=updated",
   { headers },
