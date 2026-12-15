@@ -1,4 +1,4 @@
-// One-off Phase 3/4 verification. Run: npx tsx scripts/verify-projects.mts
+// One-off Phase 3/4 verification. Run: npm test (jiti scripts/verify-projects.mts)
 // Imports the pure shaper directly (no "@/..." aliases at runtime).
 import {
   shapeProjects,
