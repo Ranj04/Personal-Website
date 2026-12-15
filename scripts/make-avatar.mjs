@@ -2,8 +2,14 @@
 // small optimized JPEG for the About section. Tune cx/cy/zoom then re-run.
 import sharp from "sharp";
 
-const SRC =
-  "C:/Users/ranji/.claude/image-cache/a1956441-863f-4541-9c5d-42671464692c/1.png";
+const SRC = process.env.AVATAR_SRC;
+if (!SRC) {
+  console.error(
+    "Usage: AVATAR_SRC=/path/to/source-image node scripts/make-avatar.mjs [cx] [cy] [zoom]",
+  );
+  process.exit(1);
+}
+
 const OUT = "public/ranjiv-avatar.jpg";
 
 // Focus point (fraction of width/height) + how tight the square is (fraction of
