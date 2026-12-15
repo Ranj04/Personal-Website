@@ -25,7 +25,8 @@ npm test             # data-layer checks (scripts/verify-projects.mts)
 
 ## Environment
 
-Create `.env.local` in the project root:
+Create `.env.local` in the project root (copy `.env.example`, which lists every
+variable below):
 
 ```
 GITHUB_TOKEN=your_token_here
@@ -102,6 +103,7 @@ restricted). Wiring lives in `src/lib/linkedin.ts`; result is cached ~6h.
    - **`GITHUB_TOKEN`** (required for reliable GitHub fetches)
    - **`NEXT_PUBLIC_SITE_URL`** (set this once a custom domain is attached)
    - **`GOOGLE_SITE_VERIFICATION`** (Search Console HTML-tag `content` value)
+   - **`APIFY_TOKEN`** (optional; enables the live LinkedIn feed)
 4. Attach a custom domain under Settings → Domains, then deploy. ISR refreshes
    GitHub data hourly. Speed Insights and Analytics show up in the Vercel
    dashboard after production traffic.
@@ -116,5 +118,11 @@ src/
   data/           projects.config.ts, linkedin-posts.ts
   hooks/          use-capabilities.ts (reduced-motion / low-power gating)
   lib/            site.ts (URL + JSON-LD), github.ts (fetch+ISR), projects.ts (pure shaping)
-scripts/          verify-projects.mts (data-layer test), shot.mjs (screenshots)
+scripts/          verify-projects.mts (data-layer test, npm test)
+                  shot.mjs (screenshots via a Chrome already running with
+                    --remote-debugging-port=9222; SHOT_URL sets the page)
+                  shoot.mjs (Playwright screenshots at several viewports; set
+                    PW_PATH to a Playwright install, output dir as argv[2])
+                  make-avatar.mjs (crops public/ranjiv-avatar.jpg; set AVATAR_SRC
+                    to the source photo; uses sharp, installed with next)
 ```
