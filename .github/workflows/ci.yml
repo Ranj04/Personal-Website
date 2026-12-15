@@ -16,7 +16,7 @@ jobs:
       # GitHub API rate limit for the live test and the build's project fetch.
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
