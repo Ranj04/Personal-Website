@@ -7,8 +7,10 @@ dark, with a WebGL hero, a GitHub-driven project grid, and a live LinkedIn feed.
 
 - **Next.js 16** (App Router) + **TypeScript**
 - **Tailwind CSS v4** + **shadcn/ui** (Base UI primitives)
-- **Motion** for micro-interactions, **Lucide** for icons
-- **React Three Fiber** + **drei** for the hero scene (lazy, perf-gated)
+- **Lucide** for icons; scroll reveals use CSS transitions toggled by an
+  IntersectionObserver (the **Motion** package is installed but not imported yet)
+- **React Three Fiber** for the hero scene (lazy, perf-gated; **drei** is
+  installed but not imported yet)
 - **Geist** + **JetBrains Mono** via `next/font`
 - Deploys to **Vercel**; GitHub data via the REST API at build time (ISR)
 
