@@ -6,6 +6,8 @@ import { Hero } from "@/components/hero";
 import { Projects } from "@/components/projects";
 import { LinkedInFeed } from "@/components/linkedin-feed";
 import { Socials } from "@/components/socials";
+import { PreviousRoles } from "@/components/previous-roles";
+import { currentRole } from "@/data/roles";
 import { getProjects } from "@/lib/github";
 
 export const revalidate = 3600; // ISR: refresh GitHub data hourly
@@ -26,25 +28,25 @@ export default async function Home() {
             <div className="space-y-4 text-muted-foreground">
               <p className="text-lg text-foreground/90">
                 I&apos;m Ranjiv — an agentic AI/ML engineer and full stack developer. Recent CS grad at San
-                Francisco State, now a Founding Engineer at{" "}
+                Francisco State, now a Forward Deployed Engineer at{" "}
                 <a
-                  href="https://useavior.com"
+                  href={currentRole.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-brand transition-colors hover:text-brand-2"
                 >
-                  Avior Technology
-                </a>
-                .
+                  Clicks Health
+                </a>{" "}
+                (YC F25).
               </p>
               <p>
-                Avior is a pre-seed stablecoin neobank. I work on the product that coordinates wallets,
-                fiat and crypto rails, card issuing, cashback, and identity so they feel like one global
-                account.
+                Clicks Health builds AI agents that automate back-office operations for revenue cycle
+                companies and healthcare providers. The agents work across EHRs, payer portals, desktop
+                apps, and legacy systems, and escalate when a call needs human judgment.
               </p>
               <p>
-                I shipped that on both the web app and the mobile app, and I worked on the AI CFO: the
-                agent that can keep the books and actually move money when you ask it to.
+                I work directly with the CEO and our healthcare clients to build and ship those agents,
+                taking repetitive revenue cycle work off their teams inside the systems they already use.
               </p>
               <p>
               I focus on building autonomous systems and the full-stack/mobile apps, as well as the harness around them — with a product lens on what&apos;s worth shipping. Off the clock: hiking and basketball.
@@ -72,11 +74,12 @@ export default async function Home() {
                 </div>
                 <div className="flex gap-4">
                   <dt className="w-24 shrink-0 text-muted-foreground">currently</dt>
-                  <dd>founding engineer @ avior</dd>
+                  <dd>fde @ clicks health (yc f25)</dd>
                 </div>
               </dl>
             </div>
           </div>
+          <PreviousRoles />
         </Section>
 
         <Section id="projects" ariaLabel="Projects">
@@ -89,8 +92,9 @@ export default async function Home() {
 
         <Section id="contact" eyebrow="contact" title="Get in touch">
           <p className="max-w-2xl text-muted-foreground">
-            The fastest way to reach me is email. I&apos;m open to agentic AI/ML
-            and full-stack roles, and to collaborating on agent projects.
+            The fastest way to reach me is email. I&apos;m always up for talking
+            agents and healthcare automation, and for collaborating on agent
+            projects.
           </p>
           <a
             href="mailto:ranjiv.jithendran@gmail.com"

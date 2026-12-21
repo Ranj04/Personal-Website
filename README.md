@@ -117,7 +117,7 @@ src/
   app/            layout, page, globals.css, opengraph-image, sitemap, robots, icon, not-found
   components/     hero, hero-scene (R3F), projects, project-card, linkedin-feed,
                   site-nav, site-footer, section, socials, json-ld, ui/
-  data/           projects.config.ts, linkedin-posts.ts
+  data/           projects.config.ts, linkedin-posts.ts, roles.ts (current + previous roles)
   hooks/          use-capabilities.ts (reduced-motion / low-power gating)
   lib/            site.ts (URL + JSON-LD), github.ts (fetch+ISR), projects.ts (pure shaping)
 scripts/          verify-projects.mts (data-layer test, npm test)

@@ -91,7 +91,7 @@ async function fetchFromApify(): Promise<LinkedInPost[] | null> {
 
 // Cache the (paid, slow) actor run ~6h so it isn't hit on every ISR regen;
 // a transient failure self-heals within the window rather than sticking a day.
-const getCachedLivePosts = unstable_cache(fetchFromApify, ["linkedin-posts-v2"], {
+const getCachedLivePosts = unstable_cache(fetchFromApify, ["linkedin-posts-v3"], {
   revalidate: 21600,
 });
 

@@ -45,7 +45,7 @@ export function Hero() {
       <div className="mx-auto w-full max-w-6xl px-6 sm:px-8">
         <div className="max-w-3xl">
           <p className="fade-up fade-up-1 font-mono text-xs lowercase tracking-[0.08em] text-muted-foreground">
-            agentic ai · ml engineer
+            agentic ai · forward deployed engineer
           </p>
 
           <h1 className="fade-up fade-up-2 mt-6 font-mono text-balance text-[clamp(2rem,5vw,3.5rem)] font-bold leading-[1.14] tracking-[-0.04em]">
@@ -56,7 +56,7 @@ export function Hero() {
           </h1>
 
           <p className="fade-up fade-up-3 mt-7 font-mono text-xs tracking-[0.04em] text-muted-foreground">
-            san francisco · founding engineer @ avior ·{" "}
+            san francisco · fde @ clicks health (yc f25) ·{" "}
             <a
               href="https://github.com/Ranj04"
               target="_blank"

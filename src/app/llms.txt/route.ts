@@ -1,3 +1,4 @@
+import { currentRole, previousRoles, type Role } from "@/data/roles";
 import { getProjects } from "@/lib/github";
 import { prettyName, type Project } from "@/lib/projects";
 import {
@@ -27,6 +28,11 @@ function projectLine(p: Project): string {
   return `- ${title}${detail ? `: ${detail}` : ""}`;
 }
 
+function roleLine(r: Role): string {
+  const company = r.url ? `[${r.company}](${r.url})` : r.company;
+  return `- ${r.title} at ${company} (${r.period}): ${r.summary}`;
+}
+
 export async function GET() {
   const url = getSiteUrl();
   const projects = await getProjects();
@@ -40,10 +46,13 @@ export async function GET() {
 ## About
 
 - Agentic AI/ML engineer and full-stack developer in San Francisco; recent computer science graduate of San Francisco State University.
-- Founding Engineer at [Avior Technology](https://useavior.com), a pre-seed stablecoin neobank. Builds the product that ties wallets, fiat and crypto rails, card issuing, cashback, and identity into one global account, shipped on web and mobile.
-- Worked on Avior's AI CFO: an agent that keeps the books and moves money on request.
+- ${currentRole.title} (FDE) at [${currentRole.company}](${currentRole.url}) (YC F25), which builds AI agents that automate back-office operations for revenue cycle companies and healthcare providers. ${currentRole.summary}
 - Focus: autonomous systems, the full-stack and mobile apps around them, and the harness that makes agents reliable.
-- Open to agentic AI/ML and full-stack roles, and to collaborating on agent projects.
+- Open to talking agents and healthcare automation, and to collaborating on agent projects.
+
+## Previous roles
+
+${previousRoles.map(roleLine).join("\n")}
 
 ## Contact
 

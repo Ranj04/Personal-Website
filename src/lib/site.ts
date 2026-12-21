@@ -1,3 +1,5 @@
+import { currentRole } from "@/data/roles";
+
 // Production URL for absolute OG/canonical/sitemap links. Vercel injects
 // VERCEL_PROJECT_PRODUCTION_URL automatically; override with NEXT_PUBLIC_SITE_URL
 // once a custom domain is set (include the protocol, e.g. https://ranjiv.dev).
@@ -13,10 +15,10 @@ export function getSiteUrl(): string {
 
 export const siteName = "Ranjiv Jithendran";
 
-export const siteTitle = "Ranjiv Jithendran — Founding Engineer at Avior";
+export const siteTitle = "Ranjiv Jithendran — FDE at Clicks Health (YC F25)";
 
 export const siteDescription =
-  "Ranjiv Jithendran is a Founding Engineer at Avior Technology. Agentic AI/ML engineer and full-stack developer in San Francisco.";
+  "Ranjiv Jithendran is a Forward Deployed Engineer (FDE) at Clicks Health (YC F25). Agentic AI/ML engineer and full-stack developer in San Francisco.";
 
 export const githubUrl = "https://github.com/Ranj04";
 export const linkedinUrl = "https://www.linkedin.com/in/ranjiv-jithendran/";
@@ -33,11 +35,11 @@ export function getJsonLd() {
         name: siteName,
         url,
         image: `${url}/ranjiv-avatar.jpg`,
-        jobTitle: "Founding Engineer",
+        jobTitle: currentRole.title,
         worksFor: {
           "@type": "Organization",
-          name: "Avior Technology",
-          url: "https://useavior.com",
+          name: currentRole.company,
+          url: currentRole.url,
         },
         alumniOf: {
           "@type": "CollegeOrUniversity",
