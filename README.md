@@ -81,6 +81,25 @@ Descriptions and tech tags are derived from each repo's README (GitHub
 way to improve a card is to improve that repo's README. The **"View Live"** button
 appears only when a repo has a `homepage` (or a `liveOverrides` entry).
 
+### GitHub activity (`src/components/github-activity.tsx`)
+
+The **activity** section shows the last year of contributions: four figures
+(total, active days, longest streak, best month) and a heatmap in the brand
+blue. Hover, drag, or focus the graph and use the arrow keys to read a day.
+
+- Data is the profile's contribution calendar, refreshed hourly with the page.
+  With `GITHUB_TOKEN` it comes from the GraphQL API (no extra scopes needed);
+  without one it falls back to parsing the public
+  `github.com/users/Ranj04/contributions` page. If both fail, the section shows
+  a one-line "unavailable" note.
+- The API buckets days in the profile's time zone and the public page in UTC, so
+  the two sources can differ by a few contributions per day.
+- Private contributions count only if "Include private contributions on my
+  profile" is on in GitHub's profile settings.
+- Shade steps are the quartiles of active days (`levelThresholds` in
+  `src/lib/contributions.ts`), so one huge day doesn't dim the rest of the year.
+  Colors are the `.heat-0` … `.heat-4` classes in `globals.css`.
+
 ### LinkedIn feed (live via Apify, with local fallback)
 
 The feed pulls live public posts from the profile via the Apify actor
@@ -116,10 +135,12 @@ restricted). Wiring lives in `src/lib/linkedin.ts`; result is cached ~6h.
 src/
   app/            layout, page, globals.css, opengraph-image, sitemap, robots, icon, not-found
   components/     hero, hero-scene (R3F), projects, project-card, linkedin-feed,
-                  site-nav, site-footer, section, socials, json-ld, ui/
+                  github-activity, contribution-graph (heatmap), site-nav,
+                  site-footer, section, socials, json-ld, ui/
   data/           projects.config.ts, linkedin-posts.ts, roles.ts (current + previous roles)
   hooks/          use-capabilities.ts (reduced-motion / low-power gating)
-  lib/            site.ts (URL + JSON-LD), github.ts (fetch+ISR), projects.ts (pure shaping)
+  lib/            site.ts (URL + JSON-LD), github.ts (fetch+ISR), projects.ts (pure shaping),
+                  contributions.ts (pure calendar shaping)
 scripts/          verify-projects.mts (data-layer test, npm test)
                   shot.mjs (screenshots via a Chrome already running with
                     --remote-debugging-port=9222; SHOT_URL sets the page)

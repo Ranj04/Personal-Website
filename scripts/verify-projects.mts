@@ -6,6 +6,15 @@ import {
   type ProjectsConfig,
 } from "../src/lib/projects";
 import { projectsConfig } from "../src/data/projects.config";
+import {
+  dateAt,
+  levelFor,
+  levelThresholds,
+  monthlyTotals,
+  parseContributionsHtml,
+  summarize,
+  toSeries,
+} from "../src/lib/contributions";
 
 let failures = 0;
 function assert(label: string, cond: boolean) {
@@ -195,6 +204,77 @@ if (!Array.isArray(raw)) {
   console.log(
     `  ${multiLang.length} repo(s) with multiple languages` +
       (multiLang.length === 0 ? " (likely rate-limited — re-run with GITHUB_TOKEN)" : ""),
+  );
+}
+
+console.log("\n[3] Contribution calendar shaping (activity section)");
+{
+  // Out of order, a duplicate (last wins), a gap, and two unusable rows.
+  const series = toSeries([
+    { date: "2026-02-02", count: 5 },
+    { date: "2026-01-30", count: 2 },
+    { date: "2026-01-31", count: 1 },
+    { date: "2026-01-31", count: 3 },
+    { date: "2026-02-04", count: 4 },
+    { date: "not-a-date", count: 9 },
+    { date: "2026-02-03", count: -1 },
+  ]);
+  assert("series starts at the earliest day", series?.start === "2026-01-30");
+  assert(
+    "series is sorted, deduped, and zero-filled across gaps",
+    JSON.stringify(series?.counts) === "[2,3,0,5,0,4]",
+  );
+  assert("dateAt crosses a month boundary", dateAt("2026-01-30", 3) === "2026-02-02");
+  assert("no usable days → null", toSeries([]) === null);
+
+  const summary = summarize(series!);
+  assert("summary total", summary.total === 14);
+  assert("summary active days", summary.activeDays === 4);
+  assert("summary longest streak", summary.longestStreak === 2);
+  assert(
+    "months total in calendar order",
+    JSON.stringify(monthlyTotals(series!)) ===
+      '[{"key":"2026-01","total":5},{"key":"2026-02","total":9}]',
+  );
+  assert("best month", summary.bestMonth?.key === "2026-02");
+  assert(
+    "best-month tie goes to the most recent",
+    summarize({ start: "2026-01-31", counts: [3, 3] }).bestMonth?.key === "2026-02",
+  );
+  assert(
+    "an empty year has no best month or streak",
+    summarize({ start: "2026-01-01", counts: [0, 0] }).bestMonth === null &&
+      summarize({ start: "2026-01-01", counts: [0, 0] }).longestStreak === 0,
+  );
+
+  // One outlier day must not flatten the rest of the ramp.
+  const counts = [0, 1, 2, 3, 4, 5, 6, 7, 8, 657];
+  const thresholds = levelThresholds(counts);
+  assert("thresholds are the quartiles of active days", thresholds.join() === "3,5,7");
+  assert(
+    "levels spread across the ramp despite an outlier",
+    counts.map((c) => levelFor(c, thresholds)).join("") === "0111223344",
+  );
+  assert("no activity → every day is level 0", levelFor(0, levelThresholds([0, 0])) === 0);
+
+  const html = `
+    <td tabindex="0" data-date="2026-03-04" id="day-a" data-level="2" class="ContributionCalendar-day"></td>
+    <tool-tip for="day-a" class="sr-only">12 contributions on March 4th.</tool-tip>
+    <td id="day-b" data-level="0" data-date="2026-03-05"></td>
+    <tool-tip for="day-b">No contributions on March 5th.</tool-tip>
+    <td data-date="2026-03-06" id="day-c"></td>
+    <tool-tip class="x" for="day-c">1 contribution on March 6th.</tool-tip>
+    <td data-date="2026-03-07" id="day-d"></td>
+    <tool-tip for="day-d">1,234 contributions on March 7th.</tool-tip>
+    <tool-tip for="legend">Learn how we count contributions</tool-tip>`;
+  assert(
+    "profile-page fallback parses dates and counts (any attribute order)",
+    JSON.stringify(toSeries(parseContributionsHtml(html))) ===
+      '{"start":"2026-03-04","counts":[12,0,1,1234]}',
+  );
+  assert(
+    "unrecognised markup parses to nothing",
+    parseContributionsHtml("<html><body>redesigned</body></html>").length === 0,
   );
 }
 

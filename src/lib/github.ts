@@ -1,6 +1,12 @@
 import "server-only";
 
 import { projectsConfig } from "@/data/projects.config";
+import {
+  parseContributionsHtml,
+  toSeries,
+  type ContributionDay,
+  type ContributionSeries,
+} from "@/lib/contributions";
 import { shapeProjects, type GitHubRepo, type Project } from "@/lib/projects";
 
 const GITHUB_USER = "Ranj04";
@@ -142,4 +148,106 @@ export async function getProjects(): Promise<Project[]> {
   );
 
   return shapeProjects(repos, projectsConfig, readmes, languages);
+}
+
+const CONTRIBUTIONS_QUERY = `
+  query ($login: String!) {
+    user(login: $login) {
+      contributionsCollection {
+        contributionCalendar {
+          weeks {
+            contributionDays {
+              date
+              contributionCount
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+type CalendarResponse = {
+  data?: {
+    user?: {
+      contributionsCollection?: {
+        contributionCalendar?: {
+          weeks?: {
+            contributionDays?: { date: string; contributionCount: number }[];
+          }[];
+        };
+      };
+    } | null;
+  };
+};
+
+/** The last year's calendar from the GraphQL API (needs a token), or null. */
+async function fetchCalendarFromApi(): Promise<ContributionDay[] | null> {
+  if (!process.env.GITHUB_TOKEN) return null;
+  try {
+    const res = await fetch(`${API}/graphql`, {
+      method: "POST",
+      headers: { ...authHeaders(), "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: CONTRIBUTIONS_QUERY,
+        variables: { login: GITHUB_USER },
+      }),
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) {
+      console.error(`[getContributions] GraphQL error ${res.status}`);
+      return null;
+    }
+    const json: CalendarResponse = await res.json();
+    const weeks =
+      json.data?.user?.contributionsCollection?.contributionCalendar?.weeks;
+    if (!weeks) {
+      // GraphQL reports failures (bad scope, unknown user) in a 200 body.
+      console.error("[getContributions] GraphQL returned no calendar");
+      return null;
+    }
+    return weeks.flatMap((w) =>
+      (w.contributionDays ?? []).map((d) => ({
+        date: d.date,
+        count: d.contributionCount,
+      })),
+    );
+  } catch (err) {
+    console.error("[getContributions] GraphQL request failed:", err);
+    return null;
+  }
+}
+
+/** The same calendar scraped from the public profile page (no token), or null. */
+async function fetchCalendarFromProfile(): Promise<ContributionDay[] | null> {
+  try {
+    const res = await fetch(
+      `https://github.com/users/${GITHUB_USER}/contributions`,
+      {
+        headers: { "User-Agent": "ranjiv-portfolio" },
+        next: { revalidate: 3600 },
+      },
+    );
+    if (!res.ok) return null;
+    const days = parseContributionsHtml(await res.text());
+    return days.length > 0 ? days : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Daily contribution counts for the last year (what the profile's green grid
+ * shows), revalidated hourly with the rest of the page.
+ *
+ * Prefers the GraphQL API, which needs GITHUB_TOKEN (no scopes required for
+ * this query). Without a token, or if that call fails, it falls back to the
+ * public profile calendar so the section still works in a token-less dev
+ * setup. Returns null when both are unavailable; the UI renders a quiet
+ * "unavailable" line instead of throwing.
+ */
+export async function getContributions(): Promise<ContributionSeries | null> {
+  const days =
+    (await fetchCalendarFromApi()) ?? (await fetchCalendarFromProfile());
+  return days ? toSeries(days) : null;
 }
