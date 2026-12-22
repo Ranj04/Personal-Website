@@ -6,6 +6,7 @@ import { Hero } from "@/components/hero";
 import { Projects } from "@/components/projects";
 import { LinkedInFeed } from "@/components/linkedin-feed";
 import { GitHubActivity } from "@/components/github-activity";
+import { Intro } from "@/components/intro";
 import { Socials } from "@/components/socials";
 import { PreviousRoles } from "@/components/previous-roles";
 import { currentRole } from "@/data/roles";
@@ -18,6 +19,7 @@ export default async function Home() {
 
   return (
     <>
+      <Intro />
       <SiteNav />
 
       <main id="top" className="flex-1">

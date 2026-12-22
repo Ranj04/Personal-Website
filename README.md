@@ -81,6 +81,23 @@ Descriptions and tech tags are derived from each repo's README (GitHub
 way to improve a card is to improve that repo's README. The **"View Live"** button
 appears only when a repo has a `homepage` (or a `liveOverrides` entry).
 
+### Opening sequence (`src/components/intro.tsx`)
+
+On the first load in a tab, the nav prompt types itself on a blank screen while
+a brand hairline (with a small percent counter) loads across the nav's bottom
+edge; the page then unrolls from under that line and the bar dissolves into the
+real nav. About 1.8s in total.
+
+- It is a timed intro, not a real progress meter: the page is prerendered, so
+  there is nothing to wait on. The page renders underneath as usual.
+- Pure CSS (`.intro-*` in `globals.css`, timings in the comment there), so it
+  finishes without JS and never blocks clicks. Skipped under
+  `prefers-reduced-motion`.
+- Plays once per tab session: a tiny inline script sets `data-seen` on repeat
+  loads. To replay it, open a new tab or clear `intro-seen` from sessionStorage.
+- The typed text and its `steps(17)` / `17 *` width in `globals.css` must match
+  the brand text in `site-nav.tsx`.
+
 ### GitHub activity (`src/components/github-activity.tsx`)
 
 The **activity** section shows the last year of contributions: four figures
@@ -135,7 +152,7 @@ restricted). Wiring lives in `src/lib/linkedin.ts`; result is cached ~6h.
 src/
   app/            layout, page, globals.css, opengraph-image, sitemap, robots, icon, not-found
   components/     hero, hero-scene (R3F), projects, project-card, linkedin-feed,
-                  github-activity, contribution-graph (heatmap), site-nav,
+                  github-activity, contribution-graph (heatmap), intro, site-nav,
                   site-footer, section, socials, json-ld, ui/
   data/           projects.config.ts, linkedin-posts.ts, roles.ts (current + previous roles)
   hooks/          use-capabilities.ts (reduced-motion / low-power gating)
